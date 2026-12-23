@@ -186,19 +186,17 @@ def verify_cosmological_lensing(summary: dict) -> None:
     ext_ls = [r for r in in_ls if int(r["has_ext_gal"]) == 1]
     assert len(in_ls) == 22 and len(ext_ls) == 16
 
-    # Re-verify Takahashi & Asada (2013) ratios at a = 0.1, 1.0, 10.0 pc from curves
+    # Re-verify corrected Takahashi & Asada (2013) cosmological Ellis bounds at a = 10, 100, 1000 h^-1 pc
     curves = summary["cosmo_bounds_takahashi_asada_2013"]["curves"]
-    by_a = {round(c["a_pc"], 2): c for c in curves}
-    r_01 = by_a[0.10]["n95_sqls_2013"] / by_a[0.10]["n95_euclid_dr1"]
-    r_10 = by_a[1.00]["n95_sqls_2013"] / by_a[1.00]["n95_euclid_dr1"]
-    r_10g = by_a[1.00]["n95_sqls_2013"] / by_a[1.00]["n95_gaia_dr4"]
-    r_100 = by_a[10.00]["n95_sqls_2013"] / by_a[10.00]["n95_euclid_dr1"]
-    check_close("Euclid/SQLS ratio at 0.1 pc", r_01, 69458.6, rtol=1e-2)
-    check_close("Euclid/SQLS ratio at 1.0 pc", r_10, 406.39, rtol=1e-2)
-    check_close("Gaia/SQLS ratio at 1.0 pc", r_10g, 72.46, rtol=1e-2)
-    check_close("Euclid/SQLS ratio at 10.0 pc", r_100, 102.56, rtol=1e-2)
+    by_a = {round(c["a_hinv_pc"], 2): c for c in curves}
+    check_close("Euclid n95(10 h^-1 pc)", by_a[10.00]["n95_euclid_dr1"], 2.33247e-6, rtol=5e-3)
+    check_close("Euclid n95(100 h^-1 pc)", by_a[100.00]["n95_euclid_dr1"], 4.27071e-7, rtol=5e-3)
+    check_close("Euclid n95(1000 h^-1 pc)", by_a[1000.00]["n95_euclid_dr1"], 2.99257e-5, rtol=5e-3)
+    check_close("SQLS n95(10 h^-1 pc)", by_a[10.00]["n95_sqls_2013"], 9.90862e-4, rtol=5e-3)
+    check_close("SQLS n95(100 h^-1 pc)", by_a[100.00]["n95_sqls_2013"], 3.52498e-5, rtol=5e-3)
 
-    # Independent flat-LCDM optical-depth check at a = 1.0 pc (Om=0.3, OL=0.7, h=0.7)
+    # Independent flat-LCDM optical-depth check using exact Takahashi & Asada (2013)
+    # weak-field deflection: theta_E^3 = (pi a^2 / 4) D_LS / (D_L^2 D_S)
     def chi_hinv(z: float, steps: int = 200) -> float:
         dz = z / steps
         s = 0.0
@@ -210,50 +208,65 @@ def verify_cosmological_lensing(summary: dict) -> None:
     def d_a(z1: float, z2: float) -> float:
         return (chi_hinv(z2) - chi_hinv(z1)) / (1.0 + z2)
 
-    def solve_ellis_u_max(f_min: float) -> float:
-        # Exact Ellis (1/r^2) image equation: r^3 - u r^2 - 1 = 0 (+), r^3 + u r^2 - 1 = 0 (-)
-        best_u = 0.0
-        for i in range(1, 2000):
-            u = 3.0 * i / 2000.0
-            # Solve r_p > 0 and r_n > 0 by Newton's method
-            rp = max(1.0, u + 0.5)
-            rn = 0.7
-            for _ in range(25):
-                rp -= (rp**3 - u * rp**2 - 1.0) / (3.0 * rp**2 - 2.0 * u * rp)
-                rn -= (rn**3 + u * rn**2 - 1.0) / (3.0 * rn**2 + 2.0 * u * rn)
-            mup = (rp / u) / (1.0 + 2.0 / (rp**3))
-            mun = (rn / u) / (1.0 + 2.0 / (rn**3))
-            if mun / mup >= f_min:
-                best_u = u
-        return best_u
+    def build_ellis_table(f_min: float, n_y: int = 400) -> list[tuple[float, float, float]]:
+        # Precompute (y, dy, sep_ratio = x_+ + x_-) where mu_-/mu_+ >= f_min
+        ys = [1e-3 * (30.0 / 1e-3) ** (i / (n_y - 1)) for i in range(n_y)]
+        pts = []
+        for y in ys:
+            xp = max(1.0, y + 0.5)
+            xm = 0.7
+            for _ in range(30):
+                xp -= (xp**3 - y * xp**2 - 1.0) / (3.0 * xp**2 - 2.0 * y * xp)
+                xm -= (xm**3 + y * xm**2 - 1.0) / (3.0 * xm**2 + 2.0 * y * xm)
+            mup = 1.0 / abs((1.0 - xp**-3.0) * (1.0 + 2.0 * xp**-3.0))
+            mum = 1.0 / abs((xm**-3.0 - 1.0) * (1.0 + 2.0 * xm**-3.0))
+            if mum / mup >= f_min:
+                pts.append((y, xp + xm))
+        out = []
+        for idx, (y, sep_r) in enumerate(pts):
+            if idx == 0:
+                dy = pts[1][0] - y
+            elif idx == len(pts) - 1:
+                dy = y - pts[idx - 1][0]
+            else:
+                dy = 0.5 * (pts[idx + 1][0] - pts[idx - 1][0])
+            out.append((y, dy, sep_r))
+        return out
 
-    def tau_unit(a_pc: float, z_s: float, th_min: float, th_max: float, u_max: float) -> float:
-        a_h = a_pc * 1e-6 * 0.7
+    def tau_unit(a_hpc: float, z_s: float, s_min: float, s_max: float, f_min: float) -> float:
+        a_mpc = a_hpc * 1e-6
         ds = d_a(0.0, z_s)
-        n_steps = 120
-        z0, z1 = 0.02, z_s - 0.02
+        tbl = build_ellis_table(f_min)
+        n_steps = 160
+        z0, z1 = 0.005, z_s - 0.005
         dz = (z1 - z0) / (n_steps - 1)
         tot = 0.0
         for i in range(n_steps):
             zl = z0 + i * dz
             dl = d_a(0.0, zl)
             dls = d_a(zl, z_s)
-            th_e = (0.25 * math.pi * (dls / (dl * ds)) * (a_h**2)) ** (1.0 / 3.0)
-            sep = 2.0 * th_e * 206264.806247
-            if th_min <= sep <= th_max:
-                sigma = math.pi * (dl * th_e * u_max) ** 2
-                tot += ((1.0 + zl) ** 2) * sigma * 2997.92458 / math.sqrt(0.3 * (1.0 + zl) ** 3 + 0.7) * dz
+            th_e = (0.25 * math.pi * (a_mpc**2) * dls / ((dl**2) * ds)) ** (1.0 / 3.0)
+            th_arcsec = th_e * 206264.806247
+            area = 0.0
+            for y, dy, sep_r in tbl:
+                sep = th_arcsec * sep_r
+                if s_min <= sep <= s_max:
+                    area += 2.0 * math.pi * y * dy
+            if area > 0.0:
+                sigma = ((dl * th_e) ** 2) * area
+                w = 0.5 if i in (0, n_steps - 1) else 1.0
+                tot += w * ((1.0 + zl) ** 2) * sigma * 2997.92458 / math.sqrt(0.3 * (1.0 + zl) ** 3 + 0.7) * dz
         return tot
 
-    n95_sqls_1pc = 2.996 / (50836.0 * tau_unit(1.0, 1.6, 1.0, 20.0, solve_ellis_u_max(10 ** (-0.4 * 1.25))))
-    n95_euc_1pc = 2.996 / (5.0e6 * tau_unit(1.0, 1.5, 0.3, 8.0, solve_ellis_u_max(0.10)))
-    check_close("recomputed SQLS n95(1 pc)", n95_sqls_1pc, by_a[1.00]["n95_sqls_2013"], rtol=2e-2)
-    check_close("recomputed Euclid n95(1 pc)", n95_euc_1pc, by_a[1.00]["n95_euclid_dr1"], rtol=2e-2)
+    n95_sqls_100 = 2.9957 / (50836.0 * tau_unit(100.0, 1.6, 1.0, 20.0, 10 ** -0.5))
+    n95_euc_100 = 2.9957 / (5.0e6 * tau_unit(100.0, 1.5, 1.0, 4.7, 0.10))
+    check_close("recomputed SQLS n95(100 h^-1 pc)", n95_sqls_100, by_a[100.00]["n95_sqls_2013"], rtol=3e-2)
+    check_close("recomputed Euclid n95(100 h^-1 pc)", n95_euc_100, by_a[100.00]["n95_euclid_dr1"], rtol=3e-2)
 
     print(
         f"[OK] Pillar 4 (Cosmological Ellis Lensing): 101/103 MER + 83/103 AllWISE -> 0/15,071 dark | "
-        f"n_WH,95(1 pc) < {by_a[1.00]['n95_euclid_dr1']:.2e} h^3 Mpc^-3 ({r_10:.1f}x tighter than SQLS; "
-        f"{r_01:,.0f}x at 0.1 pc)"
+        f"Nominal Euclid n_WH,95(10/100/1000 h^-1 pc) < {by_a[10.00]['n95_euclid_dr1']:.2e} / "
+        f"{by_a[100.00]['n95_euclid_dr1']:.2e} / {by_a[1000.00]['n95_euclid_dr1']:.2e} h^3 Mpc^-3"
     )
 
 
