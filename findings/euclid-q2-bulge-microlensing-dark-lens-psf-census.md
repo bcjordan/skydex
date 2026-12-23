@@ -4,7 +4,7 @@ name: "Euclid Q2 Galactic Bulge Microlensing PSF Census: 752 Historical Events, 
 batch_count: 3
 short_description: "Euclid Q2 VIS PSF deconvolution of 752 historical bulge microlenses yields 3 dark compact-remnant (WD/NS/BH) candidates"
 subtitle: "752/753 EGBS microlenses · 1,800 real-image PSF injections · 218 field nulls (15.6% floor) · 3 caveated dark WD/NS/BH candidates"
-claim: "A uniform, injection-calibrated multi-dither Euclid Q2 VIS empirical-PSF deconvolution census across 752 of 753 priority historical Galactic Bulge microlensing events (from 7,801 HistoricList events across all nine 4.8 deg^2 EGBS fields, paired with 466 blindly fitted OGLE-III/IV PSPL+parallax light curves, 218 isolated field-star nulls establishing a 15.6% crowding/PSF false-resolved floor, and 1,800 real-image companion injections achieving 100.0%/98.6%/90.3% equal-flux completeness at 250/180/120 mas) shows rising 2-star resolution across population controls (15.6% field nulls -> 32.0% -> 37.3% -> 46.4% -> 50.0% across N=8 planetary lenses, 95% CI 21.5%-78.5%), resolves OGLE-2011-BLG-0462's 412 mas neighbor/source pair and four published planetary hosts, uncovers systematic 0.4-0.9 arcsec pre-2010 OGLE-III astrometric offsets in HistoricList, and identifies three unsaturated single-PSF parallax dark compact-remnant (WD/NS/BH) candidates (OGLE-2016-BLG-0289, carrying +1.12 mag unresolved blend flux with f_s = 0.437; OGLE-2014-BLG-0030; and OGLE-2017-BLG-0328, carrying a 761.6 mas HistoricList match offset and f_s = 1.295 negative blending). All three light-curve fits have unrescaled chi^2/dof = 2.56-3.02 (inflating raw Delta-chi^2_par by 2.6-3.0x and lowering OGLE-2014-BLG-0030's rescaled pi_E significance from 3.5 sigma to ~2.2 sigma); Euclid flux limits exclude main-sequence lenses down to relative proper motions of 1.80-2.55 mas/yr while remaining degenerate across massive WD/NS/BH masses without direct astrometric theta_E or multi-survey parallax confirmation."
+claim: "A uniform, injection-calibrated multi-dither Euclid Q2 VIS empirical-PSF deconvolution census across 752 of 753 priority historical Galactic Bulge microlensing events (from 7,801 HistoricList events across all nine 4.8 deg^2 EGBS fields, paired with 466 blindly fitted OGLE-III/IV PSPL+parallax light curves, 218 isolated field-star nulls establishing a 15.6% crowding/PSF false-resolved floor, and 1,800 real-image companion injections achieving 100.0%/98.6%/90.3% equal-flux completeness at 250/180/120 mas) shows rising raw double-PSF fit rates across population controls (15.6% field nulls -> 32.0% -> 37.3% -> 46.4% -> 50.0% across N=8 planetary lenses, 95% CI 21.5%-78.5%; 3/7 = 42.9% without OGLE-2014-BLG-1760), separates OGLE-2011-BLG-0462's 412 mas neighbor/source pair, fits crowded-field doubles near four published planetary events without identifying any lens or host (fitted separations are 1.5-4.0x the predicted lens-source separations, and 13 of 16 doubles among 45 planetary controls start >= 200 mas from the nominal event coordinate), uncovers systematic 0.4-0.9 arcsec pre-2010 OGLE-III astrometric offsets in HistoricList, and identifies three unsaturated single-PSF parallax dark compact-remnant (WD/NS/BH) candidates (OGLE-2016-BLG-0289, carrying +1.12 mag unresolved blend flux with f_s = 0.437; OGLE-2014-BLG-0030; and OGLE-2017-BLG-0328, carrying a 761.6 mas HistoricList match offset and f_s = 1.295 negative blending). All three light-curve fits have unrescaled chi^2/dof = 2.56-3.02 (inflating raw Delta-chi^2_par by 2.6-3.0x and lowering OGLE-2014-BLG-0030's rescaled pi_E significance from 3.5 sigma to ~2.2 sigma); Euclid flux limits exclude main-sequence lenses down to relative proper motions of 1.80-2.55 mas/yr while remaining degenerate across massive WD/NS/BH masses without direct astrometric theta_E or multi-survey parallax confirmation."
 claim_type: archival survey
 status: candidate
 kind: archival-survey
@@ -32,8 +32,8 @@ images:
       label: "Parallax dark-lens discovery plane (N = 40) and main-sequence flux exclusion curves vs. relative proper motion"
     - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig3_top_dark_candidates_cutouts_and_lcs.webp
       label: "Blind OGLE light curves and Euclid Q2 VIS cutouts/PSF residuals for the top 8 parallax finalists (3 Tier-1 + downgrades/rejections)"
-    - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig2_benchmarks_and_resolved_lenses.webp
-      label: "Gold benchmarks: OGLE-2011-BLG-0462 (412 mas pair), 4 resolved planetary hosts, and single-PSF control OGLE-2011-BLG-0037"
+    - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig2_benchmarks_and_crowded_field_doubles.webp
+      label: "Gold benchmarks: OGLE-2011-BLG-0462 (412 mas pair), 4 crowded-field double-PSF fits near planetary events (hosts unconfirmed), and single-PSF control OGLE-2011-BLG-0037"
     - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig1_injection_controls_and_calibration.webp
       label: "1,800-injection recovery heatmap, ~3 mas astrometric accuracy, VIS-I_OGLE color-extinction fit, and monotonic control progression"
 coords: null
@@ -46,7 +46,10 @@ summary_rows:
     dim: "N = 1,800 injections (98.6% @ 180m, 90.3% @ 120m; ~3 mas sep err); 218 field nulls set 15.6% PSF/crowding floor"
   - label: Control progression
     value: "15.6% -> 32.0% -> 37.3% -> 46.4% -> 50.0%"
-    dim: "2-star resolved rate across nulls, long-tE, short-tE, high-sep, and planetary (4/8, 95% CI 21.5%-78.5%)"
+    dim: "Raw double-PSF fit rate, not host IDs: nulls, long-tE, short-tE, high-sep, planetary (4/8, 95% CI 21.5%-78.5%; 3/7 without OB141760)"
+  - label: Planetary-event doubles
+    value: "0 confirmed host identifications"
+    dim: "16/45 planetary controls fit as doubles; 13/16 start >= 200 mas from the nominal coordinate; 4 illustrated fits exceed predicted separations by 1.5-4.0x"
   - label: Tier-1 finalists
     value: "3 caveated dark WD/NS/BH candidates"
     dim: "OB160289 (+1.12m blend), OB140030 (rescaled pi_E ~2.2 sigma), OB170328 (761.6 mas offset, f_s=1.295); chi^2/dof=2.56-3.02"
@@ -55,7 +58,7 @@ summary_rows:
     dim: "HistoricList pre-2010 med 361 mas (p90 707 mas) vs post-2010 200 mas (p90 412 mas); OB05390 922 mas, OB06109 762 mas"
 credit:
   observed_by: "ESA Euclid Consortium (Euclid Q2 Galactic Bulge Survey via NASA/IPAC IRSA); OGLE-III/IV Early Warning System; ESO VVV; ESA Gaia DR3"
-  catalogs: "Bozza et al. (2025, arXiv:2511.03307) euclid-egbs HistoricList & planetary lens list; OGLE-III/IV EWS; ESO VVV V3; AAVSO VSX"
+  catalogs: "Bozza et al. (2025, arXiv:2511.03307) euclid-egbs HistoricList & planetary lens list; Keck follow-up of OGLE-2014-BLG-1760 (arXiv:2502.12942); OGLE-III/IV EWS; ESO VVV V3; AAVSO VSX"
   analyzed_by: "Brian Jordan (@bcjordan)"
 data:
   survey: "Euclid Quick Data Release 2 (Q2) Galactic Bulge Survey (EGBS) + OGLE-III/IV EWS"
@@ -75,7 +78,7 @@ reproduce:
   command: "python3 findings/code/euclid-q2-bulge-microlensing-dark-lens-psf-census/reproduce.py"
   files:
     - path: findings/code/euclid-q2-bulge-microlensing-dark-lens-psf-census/reproduce.py
-      label: Stdlib-only deterministic verifier for catalog counts, 1,800-injection calibration, controls, offsets, chi^2/dof rescaling, and WD/NS/BH mass degeneracies
+      label: Stdlib-only deterministic verifier for catalog counts, 1,800-injection calibration, controls, unconfirmed planetary-event doubles, offsets, chi^2/dof rescaling, and WD/NS/BH mass degeneracies
     - path: findings/code/euclid-q2-bulge-microlensing-dark-lens-psf-census/euclid_753_microlensing_psf_catalog.csv
       label: Full 753-target multi-dither Euclid VIS photometry, 1-star/2-star PSF deconvolution, and 95% lens-light upper limits
     - path: findings/code/euclid-q2-bulge-microlensing-dark-lens-psf-census/dark_lens_parallax_finalists.csv
@@ -106,9 +109,22 @@ Across all nine fields, we fitted `72` calibrated `400 s` VIS exposures (`8` dit
 
 ### Calibration, Controls, Benchmarks, and Pre-2010 OGLE-III Astrometric Offset Audit
 
-Across `1,800` injections, strict 2-star completeness reaches `100.0% / 100.0% / 90.3%` at `250 mas` (`Δm = 0, 1, 2`), `98.6% / 97.2% / 84.7%` at `180 mas`, `90.3% / 84.7%` at `120 mas`, and `70.8%` at `80 mas` (`Δm = 0`), with `~3 mas` median separation accuracy. Two-star resolved rates and median ellipticities rise monotonically above the **`15.6%` (`N = 218`) isolated field-star null false-positive floor** (reflecting bulge crowding and residual PSF mismatch): field nulls (`15.6%`, `e = 0.040`, `N = 218`) → parallax long-`t_E` OGLE (`32.0%`, `e = 0.075`, `N = 122`) → short-`t_E` controls (`37.3%`, `e = 0.094`, `N = 142`) → high-separation short-`t_E` `P_100 ≥ 0.30` (`46.4%`, `e = 0.094`, `N = 69`) → planetary lenses `Δθ ≥ 70 mas` (`50.0%`, `4/8`, Wilson 95% CI `21.5%–78.5%`, `e = 0.164`, small-sample).
+Across `1,800` injections, strict 2-star completeness reaches `100.0% / 100.0% / 90.3%` at `250 mas` (`Δm = 0, 1, 2`), `98.6% / 97.2% / 84.7%` at `180 mas`, `90.3% / 84.7%` at `120 mas`, and `70.8%` at `80 mas` (`Δm = 0`), with `~3 mas` median separation accuracy. Raw double-PSF fit rates (the static `resolved_2star` flag) and median ellipticities rise monotonically above the **`15.6%` (`N = 218`) isolated field-star null false-positive floor** (reflecting bulge crowding and residual PSF mismatch): field nulls (`15.6%`, `e = 0.040`, `N = 218`) → parallax long-`t_E` OGLE (`32.0%`, `e = 0.075`, `N = 122`) → short-`t_E` controls (`37.3%`, `e = 0.094`, `N = 142`) → high-separation short-`t_E` `P_100 ≥ 0.30` (`46.4%`, `e = 0.094`, `N = 69`) → planetary lenses `Δθ ≥ 70 mas` (`50.0%`, `4/8`, Wilson 95% CI `21.5%–78.5%`, `e = 0.164`, small-sample). The last step is fragile: omitting `OGLE-2014-BLG-1760` gives `3/7` (`42.9%`, `e = 0.132`), below the `46.4%` high-separation control rate. These rates count two-component fits, not correct lens–source assignments.
 
-All benchmarks recover cleanly: Euclid resolves `OGLE-2011-BLG-0462`'s `412 mas` (`0.41″`) neighbor (`VIS = 17.74`) and source (`VIS = 20.75`), resolves planetary hosts `OGLE-2006-BLG-109` (`Δχ² = 962`), `OGLE-2014-BLG-1760` (`242 mas`, `Δχ² = 963`), `OGLE-2013-BLG-0341` (`194 mas`, `Δχ² = 244`), and `KMT-2016-BLG-2142` (`272 mas`, `Δχ² = 1,058`), recovers Lam et al. (2022) control `OGLE-2011-BLG-0037` as a single PSF (`Δχ² = 57`), and flags `OGLE-2005-BLG-390` (`VIS = 17.14`) as core-saturated. Cross-matching against Euclid 2025.2 ICRS uncovers systematic `0.4″–0.9″` offsets in `HistoricList` for pre-2010 OGLE-III/MOA events (`N = 192`: median `361 mas`, 90th pct `707 mas`; `OGLE-2005-BLG-390` `922 mas`, `OGLE-2006-BLG-095` `806 mas`, `OGLE-2006-BLG-109` `762 mas`) versus post-2010 events (`N = 560`: median `200 mas`, 90th pct `412 mas`), requiring joint astrometric+photometric matching (`1.15″` radius).
+Euclid separates `OGLE-2011-BLG-0462`'s `412 mas` (`0.41″`) neighbor (`VIS = 17.74`) and source (`VIS = 20.75`), recovers Lam et al. (2022) control `OGLE-2011-BLG-0037` as a single PSF (`Δχ² = 57`), and flags `OGLE-2005-BLG-390` (`VIS = 17.14`) as core-saturated.
+
+**Double-PSF fits near published planetary events are not host identifications.** Of `45` planetary controls, `16` are fitted as doubles, and `13/16` of those fits start `≥ 200 mas` from the nominal event coordinate. They represent crowded-field PSF double-fit detections rather than confirmed lens–source pairs. The four illustrated fits all have separations larger than the predicted lens–source separation:
+
+| Event | Fitted / predicted separation (mas) | `Δχ²` | Start offset (mas) | Association |
+|---|---:|---:|---:|---|
+| `OGLE-2006-BLG-109` (benchmark set) | `329.1` / `81.5` | `962` | `762` | Unconfirmed |
+| `OGLE-2013-BLG-0341` | `194.1` / `127.1` | `244` | `500` | Unconfirmed |
+| `KMT-2016-BLG-2142` | `272.0` / `74.2` | `1,058` | `100` | Unconfirmed |
+| `OGLE-2014-BLG-1760` (`MOA-2014-BLG-547`) | `242.1` / `96.44` (Keck), `132.7` (catalog) | `963` | `500` | Unconfirmed |
+
+Predictions are from the Bozza et al. (2025) list, except the Keck value, which extrapolates the `9.144 ± 0.063 mas/yr` motion of `arXiv:2502.12942` over `10.55 yr`; its difference from the catalog value is unexplained. In the field of `OGLE-2014-BLG-1760`, six VIS dithers favor two components in a crowded blend, but the pair's axis (PA `168.3°`) also differs from the Keck direction (`59.5°`) by `71°` even if the components are swapped, the two-star fit remains poor (`χ²/dof = 10.5`), and a fit to the alternative source peak is not significant (`Δχ² = 20.8` against a `238.3` threshold). The lens and source remain unidentified in these images. The original fit flags are kept unchanged in the catalog. Confirming any association requires per-object source astrometry and flux, with chance neighbors and no counterpart as explicit alternatives. The three dark-lens finalists below are separate from these planetary controls.
+
+Cross-matching against Euclid 2025.2 ICRS uncovers systematic `0.4″–0.9″` offsets in `HistoricList` for pre-2010 OGLE-III/MOA events (`N = 192`: median `361 mas`, 90th pct `707 mas`; `OGLE-2005-BLG-390` `922 mas`, `OGLE-2006-BLG-095` `806 mas`, `OGLE-2006-BLG-109` `762 mas`) versus post-2010 events (`N = 560`: median `200 mas`, 90th pct `412 mas`), requiring joint astrometric+photometric matching (`1.15″` radius).
 
 ### Vetted Dark Compact-Remnant (WD / NS / BH) Finalists and Rejections
 

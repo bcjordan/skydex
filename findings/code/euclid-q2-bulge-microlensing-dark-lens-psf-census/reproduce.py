@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Deterministic verification of the Euclid Q2 Galactic Bulge Survey
 multi-dither VIS PSF deconvolution census, 1,800-injection calibration,
-control progression, OGLE-III astrometric offset audit, and dark
+control progression, unconfirmed double-PSF fits near planetary events,
+OGLE-III astrometric offset audit, and dark
 compact-remnant (WD/NS/BH) mass-degeneracy limits.
 
 Stdlib-only; runs directly against the compact tables bundled in this directory.
@@ -27,6 +28,27 @@ MS_MI = [
     4.0, 3.3, 2.7, 2.1, 1.1, 0.0, -1.3, -3.0,
 ]
 LOG_MS_MASS = [math.log10(m) for m in MS_MASS]
+
+# Predicted 2025.2 lens-source separations (mas) from the Bozza et al. (2025)
+# planetary list, for every planetary control predicted at >= 70 mas.
+PLANET_PRED_MAS = {
+    "OGLE-2012-BLG-0724": 84.0, "OGLE-2013-BLG-0341": 127.1,
+    "OGLE-2014-BLG-1760": 132.7, "OGLE-2015-BLG-1771": 100.3,
+    "OGLE-2014-BLG-0676": 79.1, "KMT-2016-BLG-2142": 74.2,
+    "KMT-2016-BLG-1820": 79.9, "KMT-2016-BLG-0212": 119.0,
+}
+# Illustrated doubles: event -> (fitted sep, predicted sep) in mas. The static
+# resolved_2star flag records a two-component fit, never a host identification.
+UNCONFIRMED_DOUBLES = {
+    "OGLE-2006-BLG-109": (329.1, 81.5),
+    "OGLE-2013-BLG-0341": (194.1, 127.1),
+    "KMT-2016-BLG-2142": (272.0, 74.2),
+    "OGLE-2014-BLG-1760": (242.1, 132.7),
+}
+# Keck relative motion for OGLE-2014-BLG-1760 (arXiv:2502.12942): total mas/yr,
+# east and north components, and years from the peak to the Euclid epoch.
+KECK_MU, KECK_MU_E, KECK_MU_N = 9.144, 7.869, 4.641
+KECK_DT_YR = (10758.0 - 6905.770) / 365.25
 
 
 def ms_abs_i(mass_msun: float) -> float:
@@ -96,7 +118,7 @@ def main() -> None:
     ]
     rates = [0.156] + [p[1] for p in prog]
     assert all(rates[i] < rates[i + 1] for i in range(len(rates) - 1)), "Non-monotonic control rates"
-    print("[OK] Monotonic 2-star resolved rate progression: 15.6% -> " +
+    print("[OK] Raw double-PSF fit rate progression (not host identifications): 15.6% -> " +
           " -> ".join(f"{r * 100:.1f}%" for _, r, _ in prog))
 
     # 5. Pre-2010 vs post-2010 HistoricList astrometric offset audit
@@ -123,6 +145,51 @@ def main() -> None:
         print(f"  Benchmark {pat:18s}: field=F{m['field_id']} VIS={float(m['vis_mag_1']):.2f} "
               f"dchi2={float(m['dchi2_2vs1']):6.1f} sep={float(m['sep_2star_mas']):5.1f} mas "
               f"nbr1={float(m['nbr1_sep_mas']):5.1f} mas match={float(m['match_dist_mas']):5.1f} mas sat={m['sat_flag']}")
+
+    # 6b. Double-PSF fits near planetary events: flags preserved, hosts unconfirmed
+    def row(pat: str) -> dict[str, str]:
+        return next(r for ev, r in by_ev.items() if pat in ev)
+
+    planets = [r for r in cat if r["sample_group"] == "planet_ctrl"]
+    doubles = [r for r in planets if r["resolved_2star"] == "1"]
+    far = [r for r in doubles if float(r["match_dist_mas"]) >= 200.0]
+    assert (len(planets), len(doubles), len(far)) == (45, 16, 13)
+    print(f"[OK] Planetary controls: {len(doubles)}/{len(planets)} double-PSF fits; "
+          f"{len(far)}/{len(doubles)} start >= 200 mas from the nominal coordinate")
+
+    wide = {ev: row(ev) for ev in PLANET_PRED_MAS}
+    kept = {ev: r for ev, r in wide.items() if ev != "OGLE-2014-BLG-1760"}
+    n_all = sum(r["resolved_2star"] == "1" for r in wide.values())
+    n_kept = sum(r["resolved_2star"] == "1" for r in kept.values())
+    e_kept = statistics.median(float(r["ellip_1"]) for r in kept.values())
+    assert (n_all, len(wide), n_kept, len(kept)) == (4, 8, 3, 7)
+    assert abs(e_kept - 0.132) < 5e-4
+    assert n_kept / len(kept) < gs["Short-tE (P100 >= 0.30)"]["res_rate"]
+    print(f"[OK] Predicted >= 70 mas: {n_all}/{len(wide)} double fits; without "
+          f"OGLE-2014-BLG-1760 {n_kept}/{len(kept)} ({100 * n_kept / len(kept):.1f}%, "
+          f"e={e_kept:.3f}), below the high-separation control rate")
+
+    for ev, (fit_sep, pred_sep) in UNCONFIRMED_DOUBLES.items():
+        r = row(ev)
+        assert r["resolved_2star"] == "1", f"Static fit flag changed for {ev}"
+        assert abs(float(r["sep_2star_mas"]) - fit_sep) < 0.05
+        assert fit_sep > 1.5 * pred_sep
+        print(f"  UNCONFIRMED {ev}: fitted {fit_sep:.1f} vs predicted {pred_sep:.1f} mas "
+              f"({fit_sep / pred_sep:.2f}x), start offset {float(r['match_dist_mas']):.1f} mas")
+
+    r = row("OGLE-2014-BLG-1760")
+    keck_sep = KECK_MU * KECK_DT_YR
+    keck_pa = math.degrees(math.atan2(KECK_MU_E, KECK_MU_N))
+    d_axis = abs(float(r["pa_2star_deg"]) - keck_pa) % 180.0
+    d_axis = min(d_axis, 180.0 - d_axis)
+    assert abs(keck_sep - 96.44) < 0.01 and abs(d_axis - 71.2) < 0.1
+    assert r["resolved_2star_src"] == "0" and float(r["dchi2_src"]) < float(r["det_thresh_dchi2"])
+    print(f"  OGLE-2014-BLG-1760 Keck extrapolation: {keck_sep:.2f} mas at PA {keck_pa:.1f} deg; "
+          f"fitted pair axis differs by {d_axis:.1f} deg; alternative source peak "
+          f"dchi2={float(r['dchi2_src']):.1f} < {float(r['det_thresh_dchi2']):.1f}")
+    assert not {"OGLE-2016-BLG-0289", "OGLE-2014-BLG-0030", "OGLE-2017-BLG-0328"} & {
+        p["ogle_id"] for p in planets}
+    print("[OK] No planetary host identified; dark-lens finalists are not planetary controls.")
 
     # 7. Exact WD / NS / BH / MS mass degeneracy for the three Tier-1 candidates
     fin_by_oid = {r["ogle_id"]: r for r in finalists}
