@@ -61,8 +61,10 @@ def verify_eht(summary: dict) -> None:
     inj = list(csv.DictReader((HERE / "eht_injection_recovery.csv").open(encoding="utf-8")))
     assert len(inj) == eht["injection_recovery_cells"] == 42
     by_qf = {(float(r["q"]), float(r["f_in_true"])): float(r["det_eff_3sigma"]) for r in inj}
+    assert by_qf[(0.45, 0.02)] == 0.0 and by_qf[(0.55, 0.02)] == 0.0 and by_qf[(0.65, 0.02)] == 0.0
     assert by_qf[(0.25, 0.05)] >= 0.93 and by_qf[(0.25, 0.08)] == 1.0
     assert by_qf[(0.35, 0.05)] >= 0.93 and by_qf[(0.35, 0.12)] == 1.0
+    assert by_qf[(0.45, 0.18)] == 1.0 and by_qf[(0.55, 0.25)] == 1.0
     assert by_qf[(0.65, 0.25)] <= 0.50
 
     print(
@@ -197,6 +199,8 @@ def verify_xrism(summary: dict) -> None:
 
     inj = list(csv.DictReader((HERE / "xrism_eco_line_injections.csv").open(encoding="utf-8")))
     assert len(inj) == xr["injection_recovery_cells"] == 70
+    low_ew = [float(r["eff_4p8sigma"]) for r in inj if float(r["ew_true_ev"]) in (0.3, 0.6)]
+    assert len(low_ew) == 20 and all(v == 0.0 for v in low_ew)
     cyg_ge2 = [float(r["eff_4p8sigma"]) for r in inj if r["sample"] == "BH_XRB_CygX1" and float(r["ew_true_ev"]) >= 2.0]
     agn_ge8 = [float(r["eff_4p8sigma"]) for r in inj if r["sample"] == "BH_AGN_MCG_NGC" and float(r["ew_true_ev"]) >= 8.0]
     assert len(cyg_ge2) == 20 and all(v == 1.0 for v in cyg_ge2)
@@ -205,7 +209,7 @@ def verify_xrism(summary: dict) -> None:
     print(
         f"[OK] XRISM/Resolve: 6 BHs ({bh_exp:.1f} ks) vs 6 NS ({ns_exp:.1f} ks), "
         f"55Fe dE={cal['Mn_Ka1_delta_ev']:+.2f} eV, 0 narrow ECO lines, "
-        f"EW<0.27 eV (Cyg X-1) / <0.42 eV (4U 1630-472) / <0.80 eV (NGC 4151), 100% inj recovery."
+        f"local 95% CL EW<0.27/0.42/0.80 eV; 0% blind rec at <=0.6 eV, 100% rec >=2.0 eV (Cyg X-1) / >=8.0 eV (AGN)."
     )
 
 
