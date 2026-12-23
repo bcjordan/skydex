@@ -17,6 +17,9 @@ discoverer: "Brian Jordan (@bcjordan)"
 discovered_date: "2026-12-22"
 viewer: figure
 images:
+  cutout: findings/assets/vlti-gravity-gaia-dr4-calibrator-audit/hero_hd103125_gravity_oifits_obsidian.webp
+  cutout_label: "HD 103125 (G = 6.20, 0.295\" Gaia DR4 pair, 232 SCI files) · DSS2 starfield & 43-file VLTI/GRAVITY OIFITS2 closure-phase vs. V^2 verification"
+  scale_label: "368 unlisted binary/triple GRAVITY calibrators · 43-file OIFITS2 check"
   figure: findings/assets/vlti-gravity-gaia-dr4-calibrator-audit/gravity_calibrator_contamination_audit.webp
   figure_caption: "10-year ESO VLTI/GRAVITY x Gaia DR4 calibrator audit (368 unlisted binaries, 17/20 BadCal controls) and 43-file OIFITS2 check."
   crosshair: false
