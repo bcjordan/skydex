@@ -220,9 +220,9 @@ def main() -> None:
     assert abs(ev["act_hot_cold_top10_asym_K_per_rad"]["z_score"] - (-0.748)) < 0.01
 
     # ------------------------------------------------------------------
-    # 5. Blind multi-scale search (5'-4 deg) & calibrated 95% CL bounds
+    # 5. Blind multi-scale search (15'-4 deg nominal; 5' withheld)
     # ------------------------------------------------------------------
-    print("\n=== 5. Blind Multi-Scale Search (9,266.4 deg^2) & Calibrated 95% CL Bounds ===")
+    print("\n=== 5. Blind Multi-Scale Search (9,266.4 deg^2) & Nominal 95% CL Bounds ===")
     bm = data["blind_multiscale_search"]
     area_deg2 = bm["area_deg2"]
     f_sky = bm["f_sky"]
@@ -231,7 +231,7 @@ def main() -> None:
     assert len(b_rows) == 36
 
     bounds_500 = []
-    bound_5arcmin_300 = None
+    bounds_500_uncapped = []
     for r in b_rows:
         fwhm = float(r["fwhm_arcmin"])
         amp = float(r["amp_uK"])
@@ -248,17 +248,17 @@ def main() -> None:
             assert abs(recomp_sig95 - float(r["sigma_95CL_per_deg2"])) < 1e-6
             if amp == 500.0:
                 bounds_500.append((fwhm, eff, recomp_n95, recomp_sig95))
-            if fwhm == 5.0 and amp == 300.0:
-                bound_5arcmin_300 = (eff, recomp_n95, recomp_sig95)
+                if fwhm >= 15.0:
+                    bounds_500_uncapped.append((fwhm, eff, recomp_n95, recomp_sig95))
 
     for fwhm, eff, n95, sig95 in bounds_500:
-        print(f"  +500 uK | FWHM={fwhm:5.0f}' | eff={eff*100:5.1f}% | N_HP,95 <= {n95:5.1f} | Sigma_95 <= {sig95:.2e} deg^-2")
-    assert bound_5arcmin_300 is not None
-    print(f"  +300 uK | FWHM=    5' | eff={bound_5arcmin_300[0]*100:5.1f}% | N_HP,95 <= {bound_5arcmin_300[1]:5.1f} | Sigma_95 <= {bound_5arcmin_300[2]:.2e} deg^-2")
-    assert 13.0 < min(x[2] for x in bounds_500) < 13.6
-    assert 22.0 < max(x[2] for x in bounds_500) < 22.6
-    assert abs(bound_5arcmin_300[0] - 0.92) < 0.005
-    assert abs(bound_5arcmin_300[1] - 22.96) < 0.05
+        tag = " [WITHHELD: max_peaks=60 cap]" if fwhm == 5.0 else " [nominal]"
+        print(f"  +500 uK | FWHM={fwhm:5.0f}' | eff={eff*100:5.1f}% | N_HP,95 <= {n95:5.2f} | Sigma_95 <= {sig95:.2e} deg^-2{tag}")
+    assert abs(min(x[1] for x in bounds_500) - 0.705) < 1e-4
+    assert abs(max(x[1] for x in bounds_500) - 1.000) < 1e-4
+    assert abs(min(x[2] for x in bounds_500) - 13.34) < 0.02
+    assert abs(max(x[2] for x in bounds_500) - 22.35) < 0.02
+    assert abs(max(x[2] for x in bounds_500_uncapped) - 22.00) < 0.02
 
     print("\nALL VERIFICATION ASSERTIONS PASSED.")
 
