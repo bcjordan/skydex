@@ -18,12 +18,16 @@ discoverer: "Brian Jordan (@bcjordan)"
 discovered_date: "2026-12-23"
 viewer: figure
 images:
+  cutout: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/hero_ogle2016blg0289_euclid_vis_vvv.webp
   figure: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig4_mass_distance_dark_limits.webp
   figure_caption: "Mass-parallax plane of 40 Euclid Q2 EGBS parallax microlenses and main-sequence flux exclusion across relative proper motion"
   crosshair: false
-  cutout_label: "Euclid Q2 VIS multi-dither PSF deconvolution, injection calibration, benchmarks, and dark compact-remnant finalists"
-  scale_label: "752 historical microlenses · 9 EGBS fields (4.8 deg^2) · 1,800 real-image PSF injections"
+  fov_arcsec: 18
+  cutout_label: "OGLE-2016-BLG-0289: Euclid Q2 VIS (0.16\" PSF) + VVV NIR dark-sky cutout & full census diagnostics"
+  scale_label: "18\"×18\" Euclid Q2 VIS + VVV NIR · 752 microlenses · 9 EGBS fields (4.8 deg^2)"
   cutouts:
+    - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/hero_ogle2016blg0289_euclid_vis_vvv.webp
+      label: "OGLE-2016-BLG-0289 (18\"×18\", N up, E left): Euclid Q2 VIS (0.16\" PSF) + VVV NIR cutout of top isolated single-PSF dark compact-remnant candidate"
     - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig4_mass_distance_dark_limits.webp
       label: "Parallax dark-lens discovery plane (N = 40) and main-sequence flux exclusion curves vs. relative proper motion"
     - src: findings/assets/euclid-q2-bulge-microlensing-dark-lens-psf-census/fig3_top_dark_candidates_cutouts_and_lcs.webp
