@@ -1,0 +1,105 @@
+{
+  "archive_census": {
+    "eso_obscore_total_files": 27955,
+    "eso_std_files": 5679,
+    "eso_std_single_files": 5037,
+    "eso_std_dual_files": 642,
+    "eso_sci_files": 22276,
+    "unique_calibrators_15as_cluster": 1905,
+    "gaia_dr4_matched_calibrators": 1863,
+    "gaia_dr4_unmatched_calibrators": 42,
+    "std_mjd_min": 58029.33,
+    "std_mjd_max": 61374.99,
+    "std_span_yr": 9.16,
+    "jmmc_badcal_catalog_size": 173
+  },
+  "tier_breakdown": {
+    "CONFIRMED_NSS_ORBIT": {
+      "n_calibrators": 203,
+      "fraction_pct": 10.66,
+      "n_std_files": 531,
+      "n_linked_sci_files": 1938,
+      "n_in_badcal": 6,
+      "n_unlisted_in_badcal": 197
+    },
+    "HIGH_CONF_ACCEL_OR_RESOLVED": {
+      "n_calibrators": 175,
+      "fraction_pct": 9.19,
+      "n_std_files": 542,
+      "n_linked_sci_files": 1971,
+      "n_in_badcal": 4,
+      "n_unlisted_in_badcal": 171
+    },
+    "CANDIDATE_RUWE_IPD": {
+      "n_calibrators": 789,
+      "fraction_pct": 41.42,
+      "n_std_files": 2148,
+      "n_linked_sci_files": 8925,
+      "n_in_badcal": 7,
+      "n_unlisted_in_badcal": 782
+    },
+    "CLEAN": {
+      "n_calibrators": 696,
+      "fraction_pct": 36.54,
+      "n_std_files": 2018,
+      "n_linked_sci_files": 7259,
+      "n_in_badcal": 3,
+      "n_unlisted_in_badcal": 693
+    },
+    "NO_GAIA_MATCH": {
+      "n_calibrators": 42,
+      "fraction_pct": 2.2,
+      "n_std_files": 440,
+      "n_linked_sci_files": 5338,
+      "n_in_badcal": 1,
+      "n_unlisted_in_badcal": 41
+    }
+  },
+  "high_confidence_contamination": {
+    "n_calibrators": 378,
+    "fraction_pct": 19.84,
+    "n_std_files": 1073,
+    "n_linked_sci_files": 3909,
+    "n_in_badcal": 10,
+    "n_unlisted_in_badcal": 368,
+    "unlisted_n_std_files": 1058,
+    "unlisted_n_linked_sci_files": 3733,
+    "n_dr4_multiple_orbit_triples": 10,
+    "n_unlisted_triples": 9,
+    "n_in_jsdc_v2": 346,
+    "n_unlisted_in_jsdc_v2": 336,
+    "n_ruwe_gt_1p4": 37,
+    "n_ruwe_le_1p4_or_null": 341,
+    "n_ruwe_null": 288,
+    "n_astrometric_orbits_with_a0": 25,
+    "n_astrometric_orbits_a0_ge_2mas": 7
+  },
+  "badcal_positive_controls": {
+    "n_in_eso_gravity": 21,
+    "n_gaia_dr4_matched": 20,
+    "n_blindly_flagged": 17,
+    "recovery_all_pct": 81.0,
+    "recovery_dr4_matched_pct": 85.0,
+    "n_high_conf": 10,
+    "n_candidate_ruwe_ipd": 7,
+    "n_clean_missed": 3,
+    "n_no_gaia_match": 1
+  },
+  "oifits2_verification": {
+    "source": "JMMC OiDB (oidb.jmmc.fr, 6 calibrated VLTI/GRAVITY collections); used directly because dataportal.eso.org timed out after TLS handshake during the audit window",
+    "n_exposures": 43,
+    "class_counts": {
+      "POINT_SOURCE_CLEAN": 9,
+      "BINARY_OR_ASYM_DETECTED": 22,
+      "MARGINAL_ASYM": 12
+    },
+    "clean_single_controls_cp_p95_deg_range": [
+      1.15,
+      2.23
+    ],
+    "detected_binary_cp_p95_deg_range": [
+      4.5,
+      108.85
+    ]
+  }
+}
