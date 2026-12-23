@@ -17,6 +17,10 @@ discoverer: "Brian Jordan (@bcjordan)"
 discovered_date: "2026-12-23"
 viewer: figure
 images:
+  cutout: findings/assets/vlbi-gaia-dr4-jet-orthogonal-smbhb-survey/hero_pks1020_legacy_vlbi_gaia.webp
+  cutout_label: "PKS 1020-103 (RFC J1022-1037, z = 0.197) · Legacy DR10 grz with VLBI jet axis (PA -29 deg) & Gaia DR4 +6.73σ jet-orthogonal PM (27.6\"×27.6\", N up, E left)"
+  fov_arcsec: 27.6
+  scale_label: "5.0\" scale (27.6\" Legacy DR10 FOV)"
   figure: findings/assets/vlbi-gaia-dr4-jet-orthogonal-smbhb-survey/vlbi_gaia_dr4_jet_orthogonal_smbhb.webp
   figure_caption: "VLBI-Gaia DR4 jet-parallel control (4,199 AGN), jet-orthogonal offset & 66-mo PM planes (23 candidates), and 11-yr NEOWISE W1 curves."
   crosshair: false
