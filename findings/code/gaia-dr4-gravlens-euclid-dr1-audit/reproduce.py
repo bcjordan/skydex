@@ -97,6 +97,26 @@ def main() -> int:
     assert verdicts["CONFIRMED_CONTAMINANT_BINARY"] == 4
     assert verdicts["CONFIRMED_CONTAMINANT_MERGER"] == 4
 
+    # Verify calibration caveats: 0/8 ECLIPSE controls in GOLD/SILVER (7/8 at 1.17"-6.31"),
+    # 6/6 known DES/Lemon rows in SILVER, 18/20 GOLD_NEW rejected, and 1,671,210 MOC outlier rows
+    assert stream["outlier_rows_in_moc"] == 1671210
+    assert audit["n_eclipse_overlap_within_5arcsec"] == 27
+    ecl_recalled = [r for r in eclipse_ctrl if r["euc_class"] in CAND_CLASSES]
+    ecl_resolved = [r for r in eclipse_ctrl if float(r["max_sep_arcsec"]) >= 1.17]
+    assert len(ecl_recalled) == 0, f"Unexpected ECLIPSE recall: {ecl_recalled}"
+    assert len(ecl_resolved) == 7
+    assert all(r["euc_class"] == "SILVER_QSO_PAIR_OR_LENS" for r in known_rec)
+    gold_new = [r for r in rows if r["selection_group"] == "GOLD_NEW"]
+    gold_new_rej = [r for r in gold_new if r["visual_verdict"].startswith("REJECTED_")]
+    assert len(gold_new) == 20 and len(gold_new_rej) == 18
+    print(
+        f"\n[Calibration Caveats Verified]\n"
+        f"  ECLIPSE controls recalled in GOLD/SILVER: {len(ecl_recalled)}/{len(eclipse_ctrl)} "
+        f"({len(ecl_resolved)}/8 at sep 1.17\"-6.31\") -> 92.6% / 85.9% are uncalibrated upper limits\n"
+        f"  Top GOLD_NEW rejected visually: {len(gold_new_rej)}/{len(gold_new)} | "
+        f"DES/Lemon rows in SILVER: {len(known_rec)}/6 | MOC GravLensOutlier rows: {stream['outlier_rows_in_moc']:,}"
+    )
+
     gold_unlisted = [r for r in unlisted if r["visual_verdict"] == "CANDIDATE_LENSED_QSO_UNLISTED_GOLD"]
     assert len(gold_unlisted) == 1
     assert gold_unlisted[0]["name"] == "DR4Gaia020347.313-492702.74"
