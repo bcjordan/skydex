@@ -202,7 +202,7 @@ def main() -> int:
     live_msg = verify_live_ellis_contour()
     print(f"[1] Diffraction engine: PM vs 1F1 max rel err = {pm_err:.2e} | EW high-w rel diff = {ew_best:.2e} | {live_msg}")
 
-    # 2. Null calibration and empirical <1% FAR threshold
+    # 2. Null calibration and empirical threshold (with exceedance audit)
     nc = summary["null_calibration"]
     aligned = [float(x) for x in nc["aligned_all"]]
     prec_xas = [float(x) for x in nc["prec_xas_all"]]
@@ -212,10 +212,14 @@ def main() -> int:
     thresh_recomp = max(8.0, q99_gated + 0.5)
     thresh_stored = float(summary["detection_threshold_lnB_1pctFAR"])
     assert abs(thresh_recomp - thresh_stored) < 1e-9
+    n_exc_prec = sum(1 for x in prec_gated if x >= thresh_recomp)
+    n_exc_pool = sum(1 for x in (aligned + prec_gated) if x >= thresh_recomp)
+    assert n_exc_prec == 1 and n_exc_pool == 1 and abs(max(prec_gated) - 12.5641) < 1e-3
     print(
         f"[2] Real-O4-noise null calibration (N=60): aligned q99={_quantile_linear(aligned, 0.99):+.2f}, "
         f"prec->XAS q99={_quantile_linear(prec_xas, 0.99):+.2f}, prec gated q99={q99_gated:+.2f} "
-        f"-> <1% FAR gate lnB >= {thresh_recomp:.2f}"
+        f"-> empirical threshold lnB >= {thresh_recomp:.2f} (exceeded by {n_exc_prec}/30 precessing / "
+        f"{n_exc_pool}/60 pooled at max={max(prec_gated):+.3f})"
     )
 
     # 3. GW231123 3-waveform precession audit & 15-event O4a/b/c census
@@ -295,12 +299,14 @@ def main() -> int:
         recomp_bounds.append((a_au, n90_cal))
 
     assert max_rel_diff < 5e-4, f"Cosmological bound mismatch: max_rel_diff={max_rel_diff}"
+    w03_nonzero = sum(1 for r in inj if abs(float(r["w100"]) - 0.3) < 1e-6 and float(r["efficiency"]) > 0.0)
+    assert w03_nonzero == 1, f"Expected 1/15 non-zero cells at w100=0.3, got {w03_nonzero}"
     print(
-        f"[5] Ellis wormhole 90% CL comoving bounds (25-pt grid, max rel diff vs CSV = {max_rel_diff:.2e}):\n"
-        f"    a = 0.10 AU: n_WH < {recomp_bounds[0][1]:.2e} Mpc^-3 | "
-        f"a = 0.59 AU: n_WH < {recomp_bounds[12][1]:.2e} Mpc^-3 | "
+        f"[5] Ellis wormhole nominal 90% CL comoving bounds (25-pt grid, max rel diff vs CSV = {max_rel_diff:.2e}):\n"
+        f"    a = 0.24 AU (loud-only): n_WH < {recomp_bounds[6][1]:.2e} Mpc^-3 | "
+        f"a = 0.51 AU: n_WH < {recomp_bounds[11][1]:.2e} Mpc^-3 | "
         f"a = 1.44 AU: n_WH < {recomp_bounds[18][1]:.2e} Mpc^-3 | "
-        f"a = 3.50 AU: n_WH < {recomp_bounds[-1][1]:.2e} Mpc^-3"
+        f"a = 3.50 AU: n_WH < {recomp_bounds[-1][1]:.2e} Mpc^-3 (no bound claimed < 0.24 AU)"
     )
     print("ALL VERIFICATION CHECKS PASSED.")
     return 0
