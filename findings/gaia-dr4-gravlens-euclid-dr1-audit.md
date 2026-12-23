@@ -17,10 +17,13 @@ discoverer: "Brian Jordan (@bcjordan)"
 discovered_date: "2026-12-23"
 viewer: figure
 images:
+  cutout: findings/assets/gaia-dr4-gravlens-euclid-dr1-audit/hero_dr4gaia020347_euclid_dr1_rgb.webp
+  cutout_label: "DR4Gaia 020347.31-492702.7 · Euclid DR1 0.16\" RGB (H / J+Y / VIS; 10\"×10\", N up, E left)"
+  fov_arcsec: 10
   figure: findings/assets/gaia-dr4-gravlens-euclid-dr1-audit/figure.webp
   figure_caption: "(a) Euclid 0.16\" morphological breakdown of 50,745 Gaia DR4 GravLens multi-component systems vs. 715 HESIOD >= 0.70 systems. (b) Non-lens contamination (92.6% overall; 85.9% at HESIOD >= 0.70) and outlier-burst audit. (c) 8\"×8\" Euclid RGB (R=H, G=J, B=VIS) cutouts of ECLIPSE controls, blind DES/Lemon recoveries, unlisted tight candidates, and confirmed contaminants."
   crosshair: false
-  scale_label: "Euclid DR1 0.16\" audit of 50,745 Gaia DR4 GravLens systems (8.0\"×8.0\" RGB gallery)"
+  scale_label: "2.0\" scale · Euclid DR1 0.16\" RGB (10\"×10\" FOV)"
 coords: null
 identifiers:
   - "DR4Gaia020347.313-492702.74"
