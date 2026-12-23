@@ -159,8 +159,21 @@ def main() -> None:
         mu_wd_ns = 1.4 * 8.144 * piE * 365.25 / tE
         mu_ns_bh = 2.5 * 8.144 * piE * 365.25 / tE
         m_fid = (5.0 * tE / 365.25) / (8.144 * piE)
+        chi2_dof = float(r["chi2_dof"])
+        epiE_resc = epiE * math.sqrt(chi2_dof)
+        piE_snr_resc = piE / epiE_resc
+        md_mas = float(r["match_dist_mas"])
+        fs_par = float(r["fs_par"])
+        dm_ex = float(r["dm_excess_src"])
+        if oid == "OGLE-2014-BLG-0030":
+            assert abs(chi2_dof - 2.56) < 0.02 and 2.1 < piE_snr_resc < 2.35
+        if oid == "OGLE-2017-BLG-0328":
+            assert abs(md_mas - 761.6) < 0.5 and abs(fs_par - 1.2953) < 0.002 and abs(chi2_dof - 3.02) < 0.02
+        if oid == "OGLE-2016-BLG-0289":
+            assert abs(dm_ex - 1.117) < 0.01 and abs(chi2_dof - 2.84) < 0.02
         print(
-            f"  {oid}: tE={tE:.1f} d, piE={piE:.3f}+/-{epiE:.3f}, VIS={float(r['vis_obs_src']):.2f}, "
+            f"  {oid}: tE={tE:.1f} d, piE={piE:.3f}+/-{epiE:.3f} (rescaled +/-{epiE_resc:.3f}, {piE_snr_resc:.2f}s @ chi2/dof={chi2_dof:.2f}), "
+            f"match={md_mas:.1f} mas, fs={fs_par:.3f}, dm_ex={dm_ex:+.2f}, VIS={float(r['vis_obs_src']):.2f}, "
             f"I_ul95={I_ul:.2f}, e={float(r['ellip_1']):.3f}\n"
             f"    MS excluded for mu >= {mu_min_ms:.2f} mas/yr (M_L >= {m_at_min:.2f} Msun; catalog mu_min={v['mu_min_MS']:.2f})\n"
             f"    Compact-remnant mu windows: WD (<=1.4 Msun) <= {mu_wd_ns:.2f} | "
